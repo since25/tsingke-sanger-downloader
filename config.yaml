@@ -1,0 +1,86 @@
+app:
+  name: tsingke-sanger-downloader
+  base_url: https://www.tsingke.com.cn
+  timeout_seconds: 30
+  verify_ssl: true
+  user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36
+  request_interval_seconds: 1.5
+
+auth:
+  cookie: "Hm_lvt_0d14cf56918562c5899c03a5f1008ef6=1773037749,1773192336,1773226223; Hm_lpvt_0d14cf56918562c5899c03a5f1008ef6=1773226223; HMACCOUNT=EAE37C058BB845F4; acw_tc=65c8e64917732280317022691e07da8eaeed8a84d4bd594b780e72b613c509"
+  cookie_file: ""
+  bearer_token: "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIxMzc3MTg2MDc4MSIsInVzZXJfdHlwZSI6IkNVU1RPTUVSIiwidXNlcl9pZCI6NzU3OTksImV4cCI6MjA1ODI1OTQ3NX0.bY4FymHx0hzXj8wM1QbToNb4KVujSIQH0GTIFLYxxBbp1ZwRrSaZg8rXNB2mRLS-i3FPeyBeFP-aEdOJlN9SAQ"
+  bearer_token_file: ""
+  channel: customer-ui
+
+paths:
+  download_root: data/downloads
+  extracted_root: data/extracted
+  report_root: data/reports
+
+editr:
+  root_dir: /Users/wangyichuan/Desktop/wangcode/EditR
+  target_config: editr_targets.yaml
+  batch_output_dirname: editr_batch
+  runner_script: scripts/run_editr_single.R
+  qc:
+    fillibens_fail: 0.85
+    fillibens_warn: 0.92
+    critical_value_warn: 20.0
+    critical_value_fail: 30.0
+    filtered_bases_warn: 80
+    filtered_bases_fail: 50
+    flank_window_size: 20
+    flank_purity_warn_threshold: 95.0
+    flank_purity_fail_threshold: 90.0
+    flank_purity_warn_fail_count: 3
+    flank_purity_warn_count: 10
+    flank_purity_fail_count: 16
+    flank_purity_warn_ratio: 0.30
+    flank_purity_fail_ratio: 0.45
+    parallel_enabled: 1
+    parallel_workers: 4
+
+endpoints:
+  task_list:
+    path: /restapi/user-web/sequencing-orders
+    method: GET
+  task_detail:
+    path: /restapi/user-web/sequencing-orders/{task_id}/reaction
+    method: GET
+  download_prepare:
+    path: /restapi/user-web/sequencing-orders/sequencing-reaction-work-orders/docs-download
+    method: POST
+  download_file:
+    path: /restapi/user-web/sequencing-orders/sequencing-reaction-work-orders/docs-download
+    method: POST
+
+download:
+  strategy: direct
+  task_ids_param: taskIds
+  detail_id_param: id
+  list_page_param: page
+  list_size_param: size
+  detail_page_param: page
+  detail_size_param: size
+  detail_page_size: 100
+  reaction_id_fields:
+    - id
+    - workOrderId
+    - sequencingReactionWorkOrderId
+    - sequencingReactionId
+    - value.id
+    - value.workOrderId
+    - value.sequencingReactionWorkOrderId
+    - value.sequencingReactionId
+  polling_enabled: false
+  polling_path: ""
+  polling_status_field: data.status
+  polling_ready_values:
+    - ready
+    - success
+  download_url_field: data.url
+  download_token_field: data.token
+  binary_response_types:
+    - application/zip
+    - application/octet-stream
